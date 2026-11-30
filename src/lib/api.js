@@ -21,17 +21,44 @@ async function request(path, options = {}) {
   const data = await response.json();
   if (!response.ok) {
     const message = Array.isArray(data.message) ? data.message.join(' ') : data.message;
-    throw new Error(message || `Permintaan gagal (HTTP ${response.status}).`);
+    const error = new Error(message || `Permintaan gagal (HTTP ${response.status}).`);
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
 
-export const tradesApi = {
-  findAll: (signal) => request('/trades', { signal }),
-  findOne: (id) => request(`/trades/${encodeURIComponent(id)}`),
-  create: (trade) => request('/trades', { method: 'POST', body: JSON.stringify(trade) }),
-  update: (id, trade) => request(`/trades/${encodeURIComponent(id)}`, {
-    method: 'PATCH', body: JSON.stringify(trade),
+export const authApi = {
+  register: (credentials) => request('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
   }),
-  remove: (id) => request(`/trades/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  login: (credentials) => request('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  }),
 };
+
+export function createTradesApi(accessToken, onUnauthorized) {
+  async function requestTrade(path, options) {
+    try {
+      return await request(path, {
+        ...options,
+        headers: { Authorization: 'Bearer ' + accessToken },
+      });
+    } catch (error) {
+      if (error.status === 401) onUnauthorized(accessToken);
+      throw error;
+    }
+  }
+
+  return {
+    findAll: (signal) => requestTrade('/trades', { signal }),
+    findOne: (id) => requestTrade(`/trades/${encodeURIComponent(id)}`),
+    create: (trade) => requestTrade('/trades', { method: 'POST', body: JSON.stringify(trade) }),
+    update: (id, trade) => requestTrade(`/trades/${encodeURIComponent(id)}`, {
+      method: 'PATCH', body: JSON.stringify(trade),
+    }),
+    remove: (id) => requestTrade(`/trades/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  };
+}

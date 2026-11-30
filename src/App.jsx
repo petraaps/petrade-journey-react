@@ -1,14 +1,47 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Header from './components/Header.jsx';
 import AccountSummary from './components/AccountSummary.jsx';
+import AuthForm from './components/AuthForm.jsx';
 import PerformanceSummary from './components/PerformanceSummary.jsx';
 import TradeForm from './components/TradeForm.jsx';
 import TradeList from './components/TradeList.jsx';
 import ForexChart from './components/ForexChart.jsx';
-import { tradesApi } from './lib/api.js';
+import { createTradesApi } from './lib/api.js';
 import './App.css';
 
 function App() {
+  const [session, setSession] = useState({ accessToken: '', message: '' });
+  const { accessToken, message } = session;
+
+  const expireSession = useCallback((expiredToken) => {
+    setSession((current) => current.accessToken === expiredToken
+      ? { accessToken: '', message: 'Sesi berakhir. Silakan masuk kembali.' }
+      : current);
+  }, []);
+
+  function login(token) {
+    setSession({ accessToken: token, message: '' });
+  }
+
+  function logout() {
+    setSession({ accessToken: '', message: '' });
+  }
+
+  return (
+    <>
+      <Header onLogout={accessToken ? logout : undefined} />
+      {accessToken
+        ? <Dashboard accessToken={accessToken} onSessionExpired={expireSession} />
+        : <AuthForm onLogin={login} sessionMessage={message} />}
+    </>
+  );
+}
+
+function Dashboard({ accessToken, onSessionExpired }) {
+  const tradesApi = useMemo(
+    () => createTradesApi(accessToken, onSessionExpired),
+    [accessToken, onSessionExpired],
+  );
   const [trades, setTrades] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -32,7 +65,7 @@ function App() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [retry]);
+  }, [retry, tradesApi]);
 
   function muatUlang() {
     setLoading(true);
@@ -92,41 +125,38 @@ function App() {
   }
 
   return (
-    <>
-      <Header />
-      <main id="dashboard">
-        <h2>Dashboard Trading</h2>
-        <p>Selamat datang di PeTrade Journey.</p>
-        <p className="storage-note">Jurnal tersimpan di database dan tetap tersedia setelah server dimulai ulang.</p>
-        {loading && <p role="status">Memuat data trading...</p>}
-        {error && (
-          <div className="feedback feedback-error" role="alert">
-            <p>{error}</p>
-            <button type="button" onClick={muatUlang} disabled={busy}>Muat ulang data</button>
-          </div>
-        )}
-        <div className="feedback-status" role="status" aria-live="polite">{status}</div>
-        <AccountSummary trades={trades} />
-        <PerformanceSummary trades={trades} />
-        <TradeForm
-          key={editingTrade?.id ?? 'new'}
-          trade={editingTrade}
-          onSimpanTrade={simpanTrade}
-          onBatal={() => setEditingTrade(null)}
-          disabled={busy}
-          saving={saving}
-        />
-        <TradeList
-          trades={trades}
-          loading={loading}
-          disabled={busy}
-          activeId={activeId}
-          onUbahTrade={ubahTrade}
-          onHapusTrade={hapusTrade}
-        />
-        <ForexChart />
-      </main>
-    </>
+    <main id="dashboard">
+      <h2>Dashboard Trading</h2>
+      <p>Selamat datang di PeTrade Journey.</p>
+      <p className="storage-note">Jurnal tersimpan di database dan tetap tersedia setelah server dimulai ulang.</p>
+      {loading && <p role="status">Memuat data trading...</p>}
+      {error && (
+        <div className="feedback feedback-error" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={muatUlang} disabled={busy}>Muat ulang data</button>
+        </div>
+      )}
+      <div className="feedback-status" role="status" aria-live="polite">{status}</div>
+      <AccountSummary trades={trades} />
+      <PerformanceSummary trades={trades} />
+      <TradeForm
+        key={editingTrade?.id ?? 'new'}
+        trade={editingTrade}
+        onSimpanTrade={simpanTrade}
+        onBatal={() => setEditingTrade(null)}
+        disabled={busy}
+        saving={saving}
+      />
+      <TradeList
+        trades={trades}
+        loading={loading}
+        disabled={busy}
+        activeId={activeId}
+        onUbahTrade={ubahTrade}
+        onHapusTrade={hapusTrade}
+      />
+      <ForexChart />
+    </main>
   );
 }
 

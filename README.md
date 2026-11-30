@@ -2,7 +2,7 @@
 
 Aplikasi jurnal trading dengan React + Vite dan REST API NestJS. Tugas 10 mengganti penyimpanan array dari Tugas 9 menjadi PostgreSQL menggunakan Prisma ORM, sehingga data tetap tersimpan setelah backend di-restart.
 
-Acuan: Modul 10, halaman tercetak 101-110, **MODUL PENGWEB RPL GANJIL 2026-2027**.
+Tugas 11 menambahkan registrasi, login JWT, dan proteksi API trading. Acuan utama adalah Modul 11, halaman tercetak 111-121, **MODUL PENGWEB RPL GANJIL 2026-2027**.
 
 ## Menjalankan aplikasi
 
@@ -10,13 +10,14 @@ Prasyarat: Node.js yang mendukung Prisma 7, npm, dan PostgreSQL lokal.
 
 1. Buat database `petrade_journey` melalui pgAdmin.
 2. Isi `DATABASE_URL` pada `backend/.env` dengan koneksi PostgreSQL ke database tersebut. Format koneksi: `postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public`. Karakter khusus pada password harus di-URL-encode; `#` menjadi `%23`.
-3. Jalankan dari folder proyek:
+3. Buat secret JWT dengan `node -p "require('node:crypto').randomBytes(32).toString('hex')"` lalu simpan hasilnya sebagai `JWT_SECRET` di `backend/.env`.
+4. Jalankan dari folder proyek:
 
 ```powershell
 npm.cmd install
 npm.cmd --prefix backend install
 cd backend
-npx.cmd prisma migrate dev --name init
+npx.cmd prisma migrate deploy
 cd ..
 npm.cmd run build:api
 ```
@@ -52,6 +53,13 @@ Prisma menggunakan versi **7.10.0** sesuai modul. Penyesuaian untuk versi terseb
 
 | Method | Endpoint | Fungsi |
 | --- | --- | --- |
+| POST | /auth/register | Daftar dengan email dan kata sandi minimal 8 karakter (maksimal 72 byte) |
+| POST | /auth/login | Masuk dan menerima `accessToken` |
+
+Buka frontend untuk mendaftar dan masuk. React menyimpan token selama halaman berjalan dan mengirim `Authorization: Bearer <token>` pada semua request berikut. Token berlaku satu jam. Backend mengembalikan 401 untuk request tanpa token valid.
+
+| Method | Endpoint | Fungsi |
+| --- | --- | --- |
 | GET | /trades | Daftar trade |
 | GET | /trades/:id | Detail trade |
 | POST | /trades | Tambah trade |
@@ -60,4 +68,4 @@ Prisma menggunakan versi **7.10.0** sesuai modul. Penyesuaian untuk versi terseb
 
 Untuk memeriksa penyimpanan permanen, tambahkan trade melalui aplikasi, hentikan backend, jalankan kembali, lalu muat ulang frontend. Data trade tetap tersedia. Ubah dan hapus trade melalui tombol pada riwayat trading.
 
-Screenshot tersimpan di [docs/screenshots/tugas-10](docs/screenshots/tugas-10). File `backend/.env` berisi koneksi lokal dan diabaikan oleh Git. Pengelolaan Git/GitHub serta pengumpulan tautan repository ke LMS dilakukan oleh pemilik proyek.
+Screenshot tersimpan di [docs/screenshots/tugas-10](docs/screenshots/tugas-10). File `backend/.env` berisi koneksi lokal dan secret JWT. File ini diabaikan oleh Git. Pengelolaan Git/GitHub serta pengumpulan tautan repository ke LMS dilakukan oleh pemilik proyek.

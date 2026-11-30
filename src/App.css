@@ -312,3 +312,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #38bdf8; outline-offs
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+.auth-page {
+  max-width: 440px;
+  margin-block: 20px;
+}
+
+.auth-form {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.auth-page .feedback {
+  margin-bottom: 16px;
+}

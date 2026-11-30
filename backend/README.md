@@ -1,14 +1,14 @@
 # PeTrade Journey API
 
-REST API NestJS untuk Tugas 10 dengan PostgreSQL dan Prisma ORM 7.10.0. Entitas utama: Trade. Database: `petrade_journey`.
+REST API NestJS dengan PostgreSQL dan Prisma ORM 7.10.0. Entitas utama: Trade. Database: `petrade_journey`.
 
-Isi `DATABASE_URL` pada `backend/.env`, lalu jalankan dari folder backend:
+Isi `DATABASE_URL` dan `JWT_SECRET` pada `backend/.env`. Secret harus unik dan minimal 32 byte. Jalankan dari folder backend:
 
 ```powershell
 npm.cmd install
-npx.cmd prisma migrate dev --name init
+npx.cmd prisma migrate deploy
 npm.cmd run build
 npm.cmd run start:dev
 ```
 
-API berjalan pada http://localhost:3001/trades. Controller, DTO, dan CORS tetap dari Tugas 9; penyimpanan array diganti PrismaService. Panduan dan screenshot tersedia di [README utama](../README.md).
+API berjalan pada http://localhost:3001. Gunakan `POST /auth/register` dan `POST /auth/login` untuk mendapatkan akses ke `/trades`. Setiap request ke `/trades` memerlukan header `Authorization: Bearer <token>`. Helmet memasang security header pada respons API. Panduan tersedia di [README utama](../README.md).
