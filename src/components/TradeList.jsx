@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import TradeCard from './TradeCard.jsx';
 
+const TRADE_BATCH_SIZE = 10;
+
 function TradeList({ trades, loading, disabled, activeId, onUbahTrade, onHapusTrade }) {
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(TRADE_BATCH_SIZE);
 
   async function konfirmasiHapus(id) {
     await onHapusTrade(id);
@@ -28,7 +31,7 @@ function TradeList({ trades, loading, disabled, activeId, onUbahTrade, onHapusTr
               </tr>
             </thead>
             <tbody>
-              {trades.map((trade) => (
+              {trades.slice(0, visibleCount).map((trade) => (
                 <TradeCard key={trade.id} trade={trade} disabled={disabled}
                   active={activeId === trade.id}
                   confirmDelete={pendingDeleteId === trade.id}
@@ -40,6 +43,15 @@ function TradeList({ trades, loading, disabled, activeId, onUbahTrade, onHapusTr
             </tbody>
           </table>
         </div>
+      )}
+      {!loading && trades.length > visibleCount && (
+        <button
+          type="button"
+          className="btn-secondary trade-list-more"
+          onClick={() => setVisibleCount((count) => count + TRADE_BATCH_SIZE)}
+        >
+          Muat lebih banyak
+        </button>
       )}
     </section>
   );

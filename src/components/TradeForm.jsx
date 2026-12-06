@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { siapkanTrade } from '../lib/trades.js';
 
 function buatForm(trade) {
   return {
@@ -27,27 +28,13 @@ function TradeForm({ trade, onSimpanTrade, onBatal, disabled, saving }) {
     event.preventDefault();
     if (disabled) return;
     setError('');
-    const pair = form.pair.trim().toUpperCase();
-    const lotSize = Number(form.lotSize);
-    const profitLoss = Number(form.profitLoss);
-    if (!/^[A-Z0-9]{3,20}$/.test(pair)) {
-      setError('Pair harus terdiri dari 3-20 huruf atau angka.');
-      return;
-    }
-    if (!Number.isFinite(lotSize) || lotSize < 0.01 || !Number.isFinite(profitLoss)) {
-      setError('Lot size dan profit/loss harus berupa angka yang valid.');
-      return;
-    }
-    if (
-      (form.hasil === 'Win' && profitLoss <= 0) ||
-      (form.hasil === 'Loss' && profitLoss >= 0) ||
-      (form.hasil === 'Break Even' && profitLoss !== 0)
-    ) {
-      setError('Win harus memiliki profit positif, Loss negatif, dan Break Even bernilai 0.');
+    const { error: validationError, payload } = siapkanTrade(form);
+    if (validationError) {
+      setError(validationError);
       return;
     }
     try {
-      await onSimpanTrade({ ...form, pair, lotSize, profitLoss });
+      await onSimpanTrade(payload);
       setForm(buatForm());
     } catch (err) {
       // Pertahankan input agar pengguna dapat memperbaiki atau mencoba lagi.

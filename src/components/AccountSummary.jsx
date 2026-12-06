@@ -1,6 +1,7 @@
-function AccountSummary({ trades }) {
+import { memo } from 'react';
+
+function AccountSummary({ totalProfitLoss }) {
   const initialBalance = 5000;
-  const totalProfitLoss = trades.reduce((total, trade) => total + trade.profitLoss, 0);
   const balance = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   return (
     <section className="account-summary">
@@ -17,4 +18,4 @@ function AccountSummary({ trades }) {
   );
 }
 
-export default AccountSummary;
+export default memo(AccountSummary);

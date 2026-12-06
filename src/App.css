@@ -198,6 +198,10 @@ main {
   margin-bottom: 20px;
 }
 
+.trade-list-more {
+  margin-top: 1rem;
+}
+
 .trade-table-wrapper {
   overflow-x: auto;
   background-color: #1e293b;

@@ -1,24 +1,7 @@
+import { memo } from 'react';
 
-function PerformanceSummary({ trades }) {
-  const totalTrade = trades.length;
-
-  const totalWin = trades.filter(
-    (trade) => trade.hasil === "Win"
-  ).length;
-
-  const totalLoss = trades.filter(
-    (trade) => trade.hasil === "Loss"
-  ).length;
-
-  const winRate =
-    totalTrade > 0
-      ? (totalWin / totalTrade) * 100
-      : 0;
-
-  const totalProfitLoss = trades.reduce(
-    (total, trade) => total + trade.profitLoss,
-    0
-  );
+function PerformanceSummary({ performance }) {
+  const { totalTrade, totalWin, totalLoss, winRate, totalProfitLoss } = performance;
 
   return (
     <section className="performance-summary">
@@ -60,4 +43,4 @@ function PerformanceSummary({ trades }) {
   );
 }
 
-export default PerformanceSummary;
+export default memo(PerformanceSummary);

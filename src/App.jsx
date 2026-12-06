@@ -7,6 +7,7 @@ import TradeForm from './components/TradeForm.jsx';
 import TradeList from './components/TradeList.jsx';
 import ForexChart from './components/ForexChart.jsx';
 import { createTradesApi } from './lib/api.js';
+import { hitungPerformaTrading } from './lib/trades.js';
 import './App.css';
 
 function App() {
@@ -43,6 +44,7 @@ function Dashboard({ accessToken, onSessionExpired }) {
     [accessToken, onSessionExpired],
   );
   const [trades, setTrades] = useState([]);
+  const performance = useMemo(() => hitungPerformaTrading(trades), [trades]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
@@ -137,8 +139,8 @@ function Dashboard({ accessToken, onSessionExpired }) {
         </div>
       )}
       <div className="feedback-status" role="status" aria-live="polite">{status}</div>
-      <AccountSummary trades={trades} />
-      <PerformanceSummary trades={trades} />
+      <AccountSummary totalProfitLoss={performance.totalProfitLoss} />
+      <PerformanceSummary performance={performance} />
       <TradeForm
         key={editingTrade?.id ?? 'new'}
         trade={editingTrade}
