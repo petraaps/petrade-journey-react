@@ -1,9 +1,9 @@
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/$/, '');
 
-async function request(path, options = {}) {
+async function request(path, { timeoutMs = 10000, ...options } = {}) {
   let response;
   try {
-    const timeout = AbortSignal.timeout(10000);
+    const timeout = AbortSignal.timeout(timeoutMs);
     response = await fetch(`${API_URL}${path}`, {
       ...options,
       signal: options.signal ? AbortSignal.any([options.signal, timeout]) : timeout,
@@ -40,7 +40,7 @@ export const authApi = {
 };
 
 export function createTradesApi(accessToken, onUnauthorized) {
-  async function requestTrade(path, options) {
+  async function requestAuthenticated(path, options) {
     try {
       return await request(path, {
         ...options,
@@ -53,12 +53,17 @@ export function createTradesApi(accessToken, onUnauthorized) {
   }
 
   return {
-    findAll: (signal) => requestTrade('/trades', { signal }),
-    findOne: (id) => requestTrade(`/trades/${encodeURIComponent(id)}`),
-    create: (trade) => requestTrade('/trades', { method: 'POST', body: JSON.stringify(trade) }),
-    update: (id, trade) => requestTrade(`/trades/${encodeURIComponent(id)}`, {
+    createDraft: (text) => requestAuthenticated('/ai/trade-draft', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+      timeoutMs: 15000,
+    }),
+    findAll: (signal) => requestAuthenticated('/trades', { signal }),
+    findOne: (id) => requestAuthenticated(`/trades/${encodeURIComponent(id)}`),
+    create: (trade) => requestAuthenticated('/trades', { method: 'POST', body: JSON.stringify(trade) }),
+    update: (id, trade) => requestAuthenticated(`/trades/${encodeURIComponent(id)}`, {
       method: 'PATCH', body: JSON.stringify(trade),
     }),
-    remove: (id) => requestTrade(`/trades/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    remove: (id) => requestAuthenticated(`/trades/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   };
 }

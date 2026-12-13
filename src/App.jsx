@@ -145,6 +145,7 @@ function Dashboard({ accessToken, onSessionExpired }) {
         key={editingTrade?.id ?? 'new'}
         trade={editingTrade}
         onSimpanTrade={simpanTrade}
+        onBuatDraf={tradesApi.createDraft}
         onBatal={() => setEditingTrade(null)}
         disabled={busy}
         saving={saving}

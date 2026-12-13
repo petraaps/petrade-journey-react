@@ -151,6 +151,18 @@ main {
   border-radius: 12px;
 }
 
+.ai-draft-form {
+  margin-bottom: 16px;
+}
+
+.ai-draft-form p {
+  margin: 0;
+}
+
+.ai-draft-status {
+  color: #86efac;
+}
+
 .trade-form label {
   display: flex;
   flex-direction: column;
