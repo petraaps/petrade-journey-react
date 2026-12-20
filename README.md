@@ -4,6 +4,16 @@ Aplikasi jurnal trading dengan React + Vite dan REST API NestJS. Tugas 10 mengga
 
 Tugas 11 menambahkan registrasi, login JWT, dan proteksi API trading. Acuan utama adalah Modul 11, halaman tercetak 111-121, **MODUL PENGWEB RPL GANJIL 2026-2027**.
 
+## Struktur proyek
+
+| Folder | Isi |
+| --- | --- |
+| `frontend/` | Aplikasi React dan Vite. Komponen UI ada di `src/components/`, konfigurasi URL API ada di [src/lib/api.js](frontend/src/lib/api.js), dan aset publik ada di `public/`. |
+| `backend/` | REST API NestJS. Kode autentikasi, jurnal trading, dan AI ada di `src/`. Skema PostgreSQL dan migrasinya ada di [prisma/](backend/prisma/). |
+| `docs/` | Dokumentasi tugas dan tangkapan layar. |
+
+Simpan `VITE_API_URL` di `frontend/.env.local` jika perlu mengganti URL backend saat pengembangan. Default-nya `http://localhost:3001`. Konfigurasi lokal backend disimpan di `backend/.env`.
+
 ## Menjalankan aplikasi
 
 Prasyarat: Node.js yang mendukung Prisma 7, npm, dan PostgreSQL lokal.
@@ -14,11 +24,9 @@ Prasyarat: Node.js yang mendukung Prisma 7, npm, dan PostgreSQL lokal.
 4. Jalankan dari folder proyek:
 
 ```powershell
-npm.cmd install
-npm.cmd --prefix backend install
-cd backend
-npx.cmd prisma migrate deploy
-cd ..
+npm.cmd --prefix frontend ci
+npm.cmd --prefix backend ci
+npm.cmd --prefix backend run db:deploy
 npm.cmd run build:api
 ```
 
@@ -33,6 +41,12 @@ npm.cmd run dev
 ```
 
 Frontend: http://localhost:5173. REST API: http://localhost:3001/trades. Untuk melihat tabel dan data, jalankan `npm.cmd --prefix backend run db:studio`.
+
+## Folder untuk deployment
+
+Gunakan `frontend` sebagai **Root Directory** layanan frontend. Jalankan `npm ci` dan `npm run build`, lalu publikasikan output `dist`. Isi `VITE_API_URL` dengan URL publik backend sebelum build.
+
+Gunakan `backend` sebagai **Root Directory** layanan backend. Jalankan `npm ci --include=dev` dan `npm run build`, terapkan migrasi PostgreSQL production dengan `npm run db:deploy`, lalu mulai API dengan `npm run start:prod`. Isi `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, dan `CORS_ORIGIN` di environment layanan backend.
 
 ## Pemenuhan Tugas 10
 

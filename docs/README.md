@@ -9,7 +9,7 @@ PeTrade Journey adalah jurnal trading berbasis React dan Vite untuk mencatat tra
 | `siapkanTrade(form)` | Merapikan pair menjadi huruf kapital, mengubah lot size dan profit/loss (P/L) menjadi angka, lalu mengembalikan payload tanpa mengubah input. Mengembalikan pesan kesalahan tanpa payload jika format pair salah, lot size di bawah 0,01, P/L kosong atau tidak valid, atau tanda P/L tidak sesuai hasil trade. | Form valid, karakter pair salah, lot size di bawah minimum, Break Even dengan P/L nol di batas lot minimum, P/L kosong, dan Loss dengan P/L positif. |
 | `hitungPerformaTrading(trades)` | Mengembalikan total trade, jumlah Win dan Loss, win rate, dan total P/L. Break Even masuk dalam total trade, tetapi tidak dihitung sebagai Win atau Loss. Daftar kosong menghasilkan semua nilai nol tanpa pembagian dengan nol. | Campuran Win, Loss, dan Break Even, daftar kosong, serta daftar yang hanya berisi Loss. |
 
-Kesembilan test case mengikuti pola Arrange–Act–Assert dan lulus. Jalankan `npm.cmd test` dari folder utama proyek. [Kode unit test](../src/lib/trades.test.js) · [Screenshot hasil Vitest](screenshots/tugas-12/01-hasil-unit-test.png)
+Kesembilan test case mengikuti pola Arrange–Act–Assert dan lulus. Jalankan `npm.cmd test` dari folder utama proyek. [Kode unit test](../frontend/src/lib/trades.test.js) · [Screenshot hasil Vitest](screenshots/tugas-12/01-hasil-unit-test.png)
 
 ## Audit Lighthouse sebelum dan sesudah
 
